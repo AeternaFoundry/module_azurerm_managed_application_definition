@@ -63,6 +63,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_application_definitions : (
+        length(v.display_name) >= 4 && length(v.display_name) <= 60
+      )
+    ])
+    error_message = "must be between 4 and 60 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_application_definitions : (
         v.authorization == null || alltrue([for item in v.authorization : (can(regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", item.role_definition_id)))])
       )
     ])
@@ -87,10 +95,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_application_definitions : (
-        v.description == null || (length(v.description) <= 200)
+        v.description == null || (length(v.description) >= 0 && length(v.description) <= 200)
       )
     ])
-    error_message = "[from validate.ApplicationDefinitionDescription: invalid when len(value) > 200]"
+    error_message = "must be between 0 and 200 characters"
   }
   validation {
     condition = alltrue([
@@ -108,6 +116,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 9 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
