@@ -39,6 +39,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_application_definitions : (
+        can(regex("^[^\\W_]{3,64}$", v.name))
+      )
+    ])
+    error_message = "must be between 3 and 64 characters in length and contains only letters or numbers"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_application_definitions : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -63,10 +71,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_application_definitions : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_application_definitions : (
         length(v.display_name) >= 4 && length(v.display_name) <= 60
       )
     ])
     error_message = "must be between 4 and 60 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_application_definitions : (
+        contains(["CanNotDelete", "None", "ReadOnly"], v.lock_level)
+      )
+    ])
+    error_message = "must be one of: CanNotDelete, None, ReadOnly"
   }
   validation {
     condition = alltrue([
@@ -116,6 +140,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
