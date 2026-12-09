@@ -20,5 +20,15 @@ resource "azurerm_managed_application_definition" "managed_application_definitio
       service_principal_id = authorization.value.service_principal_id
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
