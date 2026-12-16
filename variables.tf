@@ -90,6 +90,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.managed_application_definitions : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.managed_application_definitions : (
         length(v.display_name) >= 4 && length(v.display_name) <= 60
       )
     ])
@@ -101,7 +109,7 @@ EOT
         contains(["CanNotDelete", "None", "ReadOnly"], v.lock_level)
       )
     ])
-    error_message = "must be one of: CanNotDelete, None, ReadOnly"
+    error_message = "must be one of: \"CanNotDelete\", \"None\", \"ReadOnly\""
   }
   validation {
     condition = alltrue([
@@ -151,6 +159,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
